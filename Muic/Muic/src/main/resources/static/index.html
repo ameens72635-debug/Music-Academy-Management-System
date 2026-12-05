@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Courses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f2f4f8;
+    --card: #ffffff;
+    --ink: #1e2a44;
+    --muted: #5d6881;
+    --line: #d9dfeb;
+    --accent: #0f6b6f;
+    --accent-dark: #0a5154;
+    --danger: #b3261e;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "DM Sans", system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header { padding: 40px 24px 8px; max-width: 1200px; margin: 0 auto; }
+  h1 {
+    font-family: "DM Serif Display", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  header p { margin: 4px 0 0; color: var(--muted); }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  h2 { font-size: 1.1rem; margin: 0 0 16px; }
+
+  form { display: grid; gap: 12px; }
+  label { display: grid; gap: 4px; font-size: 0.875rem; font-weight: 500; }
+  input, select {
+    font: inherit;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+  }
+  input:disabled { background: var(--paper); color: var(--muted); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  button {
+    font: inherit;
+    font-weight: 500;
+    padding: 9px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:hover { background: var(--accent-dark); }
+  button.ghost { background: transparent; color: var(--accent); }
+  button.ghost:hover { background: var(--paper); }
+  button.danger { border-color: var(--danger); color: var(--danger); background: transparent; }
+  button.danger:hover { background: #fbeceb; }
+  button.small { padding: 5px 10px; font-size: 0.8rem; }
+  .actions { display: flex; gap: 8px; }
+  :focus-visible { outline: 3px solid #7cc4c7; outline-offset: 2px; }
+
+  .search { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .search input { width: 140px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+  td.buttons { display: flex; gap: 6px; }
+  .empty { color: var(--muted); padding: 24px 0; text-align: center; }
+
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  #toast.show { opacity: 1; }
+  #toast.error { background: var(--danger); }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Music Courses</h1>
+  <p>Add, edit and remove the courses your school offers.</p>
+</header>
+
+<main>
+  <section>
+    <h2 id="form-title">Add a course</h2>
+    <form id="course-form">
+      <label>Course ID
+        <input type="number" id="courseId" required min="1">
+      </label>
+      <label>Course name
+        <input type="text" id="courseName" required>
+      </label>
+      <label>Instrument
+        <input type="text" id="instrumentName" required>
+      </label>
+      <label>Instructor
+        <input type="text" id="instructorName" required>
+      </label>
+      <div class="row">
+        <label>Skill level
+          <select id="skillLevel">
+            <option>Beginner</option>
+            <option>Intermediate</option>
+            <option>Advanced</option>
+          </select>
+        </label>
+        <label>Mode
+          <select id="courseMode">
+            <option>Online</option>
+            <option>Offline</option>
+            <option>Hybrid</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Duration (months)
+          <input type="number" id="durationMonths" required min="1">
+        </label>
+        <label>Fee
+          <input type="number" id="courseFee" required min="0" step="0.01">
+        </label>
+      </div>
+      <div class="actions">
+        <button type="submit" id="submit-btn">Add course</button>
+        <button type="button" class="ghost" id="cancel-btn" hidden>Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <h2>All courses</h2>
+
+    <div class="search">
+      <input type="number" id="searchId" placeholder="Course ID" min="1">
+      <button type="button" id="search-btn">Find by ID</button>
+      <button type="button" class="ghost" id="showall-btn">Show all</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Course</th><th>Instrument</th><th>Instructor</th>
+            <th>Level</th><th>Mode</th><th class="num">Months</th><th class="num">Fee</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty" hidden>No courses yet. Add your first one using the form.</p>
+  </section>
+</main>
+
+<div id="toast" role="status"></div>
+
+<script>
+  // Served from Spring Boot (static folder): same origin, so API = "".
+  // Opened as a plain file: talk to the app on port 9258 (needs @CrossOrigin).
+  const API = location.protocol === 'file:' ? 'http://localhost:9258' : '';
+  const EMPTY_TEXT = 'No courses yet. Add your first one using the form.';
+
+  const fields = ['courseId', 'courseName', 'instrumentName', 'instructorName',
+                  'skillLevel', 'courseMode', 'durationMonths', 'courseFee'];
+  const form = document.getElementById('course-form');
+  const rowsEl = document.getElementById('rows');
+  const emptyEl = document.getElementById('empty');
+  const submitBtn = document.getElementById('submit-btn');
+  const cancelBtn = document.getElementById('cancel-btn');
+  const formTitle = document.getElementById('form-title');
+  const toastEl = document.getElementById('toast');
+  let editingId = null;
+  let toastTimer;
+
+  function toast(message, isError = false) {
+    toastEl.textContent = message;
+    toastEl.className = 'show' + (isError ? ' error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (toastEl.className = ''), 2800);
+  }
+
+  // GET all
+  async function loadCourses() {
+    try {
+      const res = await fetch(API + '/api/musiccourses');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      emptyEl.textContent = EMPTY_TEXT;
+      render(await res.json());
+    } catch (err) {
+      toast('Could not load courses. Is the Spring app running?', true);
+    }
+  }
+
+  // GET by id
+  async function findById() {
+    const id = document.getElementById('searchId').value;
+    if (!id) { toast('Enter a course ID first', true); return; }
+    try {
+      const res = await fetch(API + '/api/musiccourses/' + id);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = (await res.text()).trim();
+      if (!text || text === 'null') throw new Error('not found');
+      emptyEl.textContent = EMPTY_TEXT;
+      render([JSON.parse(text)]);
+    } catch (err) {
+      render([]);
+      emptyEl.textContent = 'No course found with ID ' + id + '.';
+    }
+  }
+
+  function render(courses) {
+    rowsEl.replaceChildren();
+    emptyEl.hidden = courses.length > 0;
+    courses.forEach(c => {
+      const tr = document.createElement('tr');
+      const cells = [c.courseId, c.courseName, c.instrumentName, c.instructorName,
+                     c.skillLevel, c.courseMode];
+      cells.forEach(v => {
+        const td = document.createElement('td');
+        td.textContent = v ?? '';
+        tr.appendChild(td);
+      });
+      const months = document.createElement('td');
+      months.className = 'num';
+      months.textContent = c.durationMonths;
+      tr.appendChild(months);
+      const fee = document.createElement('td');
+      fee.className = 'num';
+      fee.textContent = Number(c.courseFee).toLocaleString(undefined, { minimumFractionDigits: 2 });
+      tr.appendChild(fee);
+
+      const actions = document.createElement('td');
+      actions.className = 'buttons';
+      const editBtn = document.createElement('button');
+      editBtn.className = 'ghost small';
+      editBtn.textContent = 'Edit';
+      editBtn.onclick = () => startEdit(c);
+      const delBtn = document.createElement('button');
+      delBtn.className = 'danger small';
+      delBtn.textContent = 'Delete';
+      delBtn.onclick = () => removeCourse(c);
+      actions.append(editBtn, delBtn);
+      tr.appendChild(actions);
+      rowsEl.appendChild(tr);
+    });
+  }
+
+  function readForm() {
+    return {
+      courseId: Number(document.getElementById('courseId').value),
+      courseName: document.getElementById('courseName').value.trim(),
+      instrumentName: document.getElementById('instrumentName').value.trim(),
+      instructorName: document.getElementById('instructorName').value.trim(),
+      skillLevel: document.getElementById('skillLevel').value,
+      courseMode: document.getElementById('courseMode').value,
+      durationMonths: Number(document.getElementById('durationMonths').value),
+      courseFee: Number(document.getElementById('courseFee').value)
+    };
+  }
+
+  function startEdit(c) {
+    editingId = c.courseId;
+    fields.forEach(f => (document.getElementById(f).value = c[f] ?? ''));
+    document.getElementById('courseId').disabled = true;
+    formTitle.textContent = 'Edit course ' + c.courseId;
+    submitBtn.textContent = 'Save changes';
+    cancelBtn.hidden = false;
+    document.getElementById('courseName').focus();
+  }
+
+  function resetForm() {
+    editingId = null;
+    form.reset();
+    document.getElementById('courseId').disabled = false;
+    formTitle.textContent = 'Add a course';
+    submitBtn.textContent = 'Add course';
+    cancelBtn.hidden = true;
+  }
+
+  async function send(url, method, body) {
+    const res = await fetch(API + url, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const text = (await res.text()).trim();
+    if (!res.ok || text === 'Error') throw new Error(text || 'HTTP ' + res.status);
+    return text;
+  }
+
+  // POST (add) and PUT (update)
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = readForm();
+    try {
+      if (editingId === null) {
+        await send('/api/add', 'POST', data);
+        toast('Course added');
+      } else {
+        data.courseId = editingId;
+        await send('/api/update/' + editingId, 'PUT', data);
+        toast('Changes saved');
+      }
+      resetForm();
+      loadCourses();
+    } catch (err) {
+      toast('Could not save. Check the ID is not already used.', true);
+    }
+  });
+
+  cancelBtn.addEventListener('click', resetForm);
+
+  // DELETE
+  async function removeCourse(c) {
+    if (!confirm('Delete "' + c.courseName + '"?')) return;
+    try {
+      await send('/api/delete/' + c.courseId, 'DELETE');
+      toast('Course deleted');
+      if (editingId === c.courseId) resetForm();
+      loadCourses();
+    } catch (err) {
+      toast('Could not delete the course.', true);
+    }
+  }
+
+  document.getElementById('search-btn').addEventListener('click', findById);
+  document.getElementById('searchId').addEventListener('keydown', e => {
+    if (e.key === 'Enter') findById();
+  });
+  document.getElementById('showall-btn').addEventListener('click', () => {
+    document.getElementById('searchId').value = '';
+    loadCourses();
+  });
+
+  loadCourses();
+</script>
+</body>
+</html>
